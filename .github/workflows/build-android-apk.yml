@@ -31,8 +31,13 @@ jobs:
 
       - name: Generate App Icons
         run: |
-          cp assets/logo.png assets/icon-only.png
-          cp assets/logo.png assets/icon.png
+          sudo apt-get update && sudo apt-get install -y imagemagick
+          mkdir -p assets
+          LOGO=$(find . -maxdepth 2 -type f \( -iname "logo*.png" -o -iname "logo*.webp" -o -iname "logo*.jpg" \) | head -n 1)
+          echo "Using logo: $LOGO"
+          convert "$LOGO" -fuzz 10% -trim +repage -resize 1024x1024^ -gravity center -extent 1024x1024 assets/icon-fullbleed.png
+          cp assets/icon-fullbleed.png assets/icon-only.png
+          cp assets/icon-fullbleed.png assets/icon.png
           npm install --save-dev @capacitor/assets
           npx capacitor-assets generate --android
 
